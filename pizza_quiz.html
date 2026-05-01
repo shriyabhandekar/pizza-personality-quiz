@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>What's Your Pizza Personality?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe4cc 50%, #ffd699 100%);
+            background-attachment: fixed;
+            color: #2d2d2d;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '🍕 🍕 🍕 🍕 🍕 🍕 🍕 🍕 🍕 🍕 🍕 🍕';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            font-size: 4em;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(20px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.8s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #d84315;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(249, 115, 22, 0.2);
+        }
+
+        .header p {
+            color: #555;
+            font-size: 1.1em;
+            font-weight: 500;
+        }
+
+        .quiz-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 3px solid #f97316;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-out;
+            box-shadow: 0 8px 32px rgba(249, 115, 22, 0.15);
+        }
+
+        .quiz-card:hover {
+            box-shadow: 0 12px 40px rgba(249, 115, 22, 0.25);
+            transform: translateY(-2px);
+            transition: all 0.3s ease;
+        }
+
+        .question-number {
+            color: #f97316;
+            font-weight: bold;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .question-title {
+            font-size: 1.4em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #d84315;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            background: linear-gradient(135deg, #fff9f0 0%, #ffe8d6 100%);
+            border: 2px solid #f97316;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            gap: 12px;
+        }
+
+        .option:hover {
+            background: linear-gradient(135deg, #ffe8d6 0%, #ffd699 100%);
+            border-color: #d84315;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+        }
+
+        .option input[type="radio"],
+        .option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #f97316;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .option-content {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .option-text {
+            font-weight: 600;
+            color: #2d2d2d;
+        }
+
+        .option-desc {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .btn-submit {
+            background: linear-gradient(120deg, #f97316, #fbbf24);
+            color: #1a1a2e;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(249, 115, 22, 0.3);
+        }
+
+        .btn-reset {
+            background: rgba(148, 163, 184, 0.2);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.5);
+        }
+
+        .btn-reset:hover {
+            background: rgba(148, 163, 184, 0.3);
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-personality {
+            font-size: 3em;
+            margin: 30px 0;
+        }
+
+        .result-title {
+            font-size: 2.2em;
+            color: #fbbf24;
+            margin-bottom: 20px;
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            border-bottom: 2px dotted #fbbf24;
+            padding-bottom: 5px;
+        }
+
+        .result-title::after {
+            content: attr(data-allergens);
+            position: absolute;
+            bottom: -180px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 41, 59, 0.95);
+            color: #e2e8f0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border: 1px solid #f97316;
+            font-size: 0.85em;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .result-title:hover::after {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .result-description {
+            background: linear-gradient(135deg, #fff9f0 0%, #ffe8d6 100%);
+            border-left: 5px solid #f97316;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            text-align: left;
+            line-height: 1.7;
+            color: #2d2d2d;
+        }
+
+        .recommendations {
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .recommendations h3 {
+            color: #d84315;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .restaurant {
+            background: linear-gradient(135deg, #fff9f0 0%, #ffe8d6 100%);
+            border: 2px solid #f97316;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .restaurant:hover {
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+            transform: translateX(3px);
+        }
+
+        .restaurant-name {
+            font-weight: bold;
+            color: #d84315;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .restaurant-vibe {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(148, 163, 184, 0.2);
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f97316, #fbbf24);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍕 What's Your Pizza Personality?</h1>
+            <p>Answer 6 questions and discover your pizza spirit animal (and where to find it in NYC)</p>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <form id="quizForm">
+            <!-- Question 1: Crust -->
+            <div class="quiz-card" id="q1">
+                <div class="question-number">Question 1 of 6</div>
+                <div class="question-title">Your ideal crust?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="crust" value="ny">
+                        <div class="option-content">
+                            <span class="option-text">New York style</span>
+                            <span class="option-desc">Thin, foldable</span>
+                        </div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="crust" value="chicago">
+                        <div class="option-content">
+                            <span class="option-text">Chicago deep-dish</span>
+                            <span class="option-desc">Thick, crispy</span>
+                        </div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="crust" value="neapolitan">
+                        <div class="option-content">
+                            <span class="option-text">Neapolitan handmade</span>
+                            <span class="option-desc">Artisanal</span>
+                        </div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="crust" value="pan">
+                        <div class="option-content">
+                            <span class="option-text">Pan pizza</span>
+                            <span class="option-desc">Fluffy, buttery</span>
+                        </div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="crust" value="sicilian">
+                        <div class="option-content">
+                            <span class="option-text">Sicilian</span>
+                            <span class="option-desc">Rectangular, crispy edges</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 2: Sauce -->
+            <div class="quiz-card" id="q2">
+                <div class="question-number">Question 2 of 6</div>
+                <div class="question-title">Your sauce preference?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="sauce" value="marinara">
+                        <div class="option-content"><span class="option-text">Marinara</span>
+                        <span class="option-desc">Classic tomato</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="alfredo">
+                        <div class="option-content"><span class="option-text">Garlic Alfredo</span>
+                        <span class="option-desc">Creamy</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="pesto">
+                        <div class="option-content"><span class="option-text">Pesto</span>
+                        <span class="option-desc">Fresh, herby</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="carbonara">
+                        <div class="option-content"><span class="option-text">Carbonara</span>
+                        <span class="option-desc">Rich, savory</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="buffalo">
+                        <div class="option-content"><span class="option-text">Buffalo</span>
+                        <span class="option-desc">Spicy, tangy</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="bbq">
+                        <div class="option-content"><span class="option-text">BBQ</span>
+                        <span class="option-desc">Sweet & smoky</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="whitegarlic">
+                        <div class="option-content"><span class="option-text">White garlic</span>
+                        <span class="option-desc">Minimal, bold flavors</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="hothoney">
+                        <div class="option-content"><span class="option-text">Hot honey</span>
+                        <span class="option-desc">Sweet heat</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="sauce" value="buttermasala">
+                        <div class="option-content"><span class="option-text">Butter masala</span>
+                        <span class="option-desc">Indian-inspired, creamy & spiced</span></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 3: Protein -->
+            <div class="quiz-card" id="q3">
+                <div class="question-number">Question 3 of 6</div>
+                <div class="question-title">Protein preferences? (Pick all that apply)</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="redmeat">
+                        <div class="option-content"><span class="option-text">Red meat</span>
+                        <span class="option-desc">Pepperoni, sausage</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="prosciutto">
+                        <div class="option-content"><span class="option-text">Prosciutto</span>
+                        <span class="option-desc">Fancy</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="seafood">
+                        <div class="option-content"><span class="option-text">Seafood</span>
+                        <span class="option-desc">Shrimp, anchovies, clams</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="bacon">
+                        <div class="option-content"><span class="option-text">Bacon</span>
+                        <span class="option-desc">Crispy chaos</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="chicken">
+                        <div class="option-content"><span class="option-text">Chicken</span>
+                        <span class="option-desc">Grilled or BBQ</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="boneless">
+                        <div class="option-content"><span class="option-text">Boneless chicken</span>
+                        <span class="option-desc">Tender and lean</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="lamb">
+                        <div class="option-content"><span class="option-text">Minced lamb</span>
+                        <span class="option-desc">Mediterranean flavor</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="protein" value="none">
+                        <div class="option-content"><span class="option-text">None</span>
+                        <span class="option-desc">Vegetarian</span></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 4: Vegetables -->
+            <div class="quiz-card" id="q4">
+                <div class="question-number">Question 4 of 6</div>
+                <div class="question-title">Vegetables? (Pick all that apply)</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="fresh">
+                        <div class="option-content"><span class="option-text">Fresh veggies</span>
+                        <span class="option-desc">Mushrooms, peppers, onions</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="caramelized">
+                        <div class="option-content"><span class="option-text">Caramelized onions</span>
+                        <span class="option-desc">Sweet & deep</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="garlic">
+                        <div class="option-content"><span class="option-text">Roasted garlic</span>
+                        <span class="option-desc">Bold & pungent</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="eggplant">
+                        <div class="option-content"><span class="option-text">Eggplant</span>
+                        <span class="option-desc">Smoky & creamy</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="none">
+                        <div class="option-content"><span class="option-text">No veggies</span>
+                        <span class="option-desc">Meat-focused</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="lots">
+                        <div class="option-content"><span class="option-text">Lots of veggies</span>
+                        <span class="option-desc">Veggie-focused</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="veggies" value="jalapenos">
+                        <div class="option-content"><span class="option-text">Jalapeños</span>
+                        <span class="option-desc">Spicy kick</span></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 5: Controversial -->
+            <div class="quiz-card" id="q5">
+                <div class="question-number">Question 5 of 6</div>
+                <div class="question-title">Controversial toppings? (Pick all that apply)</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="checkbox" name="controversial" value="pineapple">
+                        <div class="option-content"><span class="option-text">Pineapple</span>
+                        <span class="option-desc">Sweet chaos</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="controversial" value="corn">
+                        <div class="option-content"><span class="option-text">Corn</span>
+                        <span class="option-desc">Sweet & crunchy</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="controversial" value="egg">
+                        <div class="option-content"><span class="option-text">Egg</span>
+                        <span class="option-desc">Runny yolk situations</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="controversial" value="pickles">
+                        <div class="option-content"><span class="option-text">Pickles</span>
+                        <span class="option-desc">Salty & acidic</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="checkbox" name="controversial" value="none">
+                        <div class="option-content"><span class="option-text">None of the above</span>
+                        <span class="option-desc">Purist</span></div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Question 6: Vibe -->
+            <div class="quiz-card" id="q6">
+                <div class="question-number">Question 6 of 6</div>
+                <div class="question-title">Your pizza vibe?</div>
+                <div class="options">
+                    <label class="option">
+                        <input type="radio" name="vibe" value="quickcheap">
+                        <div class="option-content"><span class="option-text">Quick & cheap</span>
+                        <span class="option-desc">Pizza slice on the go</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="vibe" value="casual">
+                        <div class="option-content"><span class="option-text">Mid-range casual</span>
+                        <span class="option-desc">Neighborhood spot</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="vibe" value="upscale">
+                        <div class="option-content"><span class="option-text">Upscale/artisanal</span>
+                        <span class="option-desc">Fancy experience</span></div>
+                    </label>
+                    <label class="option">
+                        <input type="radio" name="vibe" value="trendy">
+                        <div class="option-content"><span class="option-text">Food hall/trendy pop-up</span>
+                        <span class="option-desc">Instagram-worthy</span></div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn-submit" onclick="handleSubmit()">See My Pizza Personality 🍕</button>
+                <button type="reset" class="btn-reset">Start Over</button>
+            </div>
+        </form>
+
+        <!-- Results Section -->
+        <div class="results" id="results">
+            <div class="result-personality" id="emoji"></div>
+            <div class="result-title" id="personalityTitle"></div>
+            <div class="result-description" id="description"></div>
+            <div class="recommendations" id="recommendations"></div>
+            <div class="button-group">
+                <button type="button" class="btn-reset" onclick="resetQuiz()">Take Quiz Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizForm = document.getElementById('quizForm');
+        const resultsDiv = document.getElementById('results');
+
+        // Pizza personalities and recommendations
+        const personalities = {
+            traditionalist: {
+                emoji: '🎩',
+                title: 'The Traditionalist',
+                description: `You're all about classic NYC pizza. Thin crust, marinara sauce, simple toppings. You appreciate the art of simplicity and believe the best pizza is one that doesn't need gimmicks. You're probably a purist who orders a plain cheese slice.`,
+                allergens: 'Contains: Gluten (crust), Dairy (cheese), May contain tomato allergens',
+                restaurants: [
+                    { name: "Joe's Pizza", vibe: 'Classic NYC corner slice, no frills' },
+                    { name: 'Prince Street Pizza', vibe: 'Historic institution, perfect crunch' },
+                    { name: 'L&B Spumoni Gardens', vibe: 'Sicilian-style, family-owned since 1964' }
+                ]
+            },
+            adventurer: {
+                emoji: '🚀',
+                title: 'The Adventurer',
+                description: `You're not afraid of controversial toppings and experimental flavor combos. Pineapple? Sure. Pickles? Why not. You see pizza as a canvas for culinary creativity. Your motto: "If it sounds weird, let's try it."`,
+                allergens: 'Varies by selection. Common: Gluten, Dairy, Seafood (anchovies), Tree nuts, Soy',
+                restaurants: [
+                    { name: 'Di Fara Pizza', vibe: 'Classic meets creative, bold flavors' },
+                    { name: "Artichoke Basille's", vibe: 'Iconic creamy artichoke slice' },
+                    { name: "Roberta's", vibe: 'Williamsburg institution, experimental Neapolitan' }
+                ]
+            },
+            elegant: {
+                emoji: '✨',
+                title: 'The Elegant One',
+                description: `You prefer upscale, artisanal pizza experiences. Handmade dough, premium ingredients, thoughtful pairings. You're willing to pay more for quality and appreciate pizza as fine dining.`,
+                allergens: 'Contains: Gluten, Dairy, Eggs (possible). May contain traces of nuts, seafood',
+                restaurants: [
+                    { name: 'Una Pizza Napoletana', vibe: 'Michelin-starred Neapolitan perfection' },
+                    { name: "Franco Pepe's Pepe Rosso", vibe: 'Refined Italian technique and precision' },
+                    { name: 'Pepe Giallo', vibe: 'Elegant Roman-style pizza experience' }
+                ]
+            },
+            herbivore: {
+                emoji: '🌿',
+                title: 'The Herbivore',
+                description: `Vegetables are your vibe. Whether it's fresh, caramelized, roasted, or crispy—if it grows, you're here for it. You believe the best pizza celebrates what the garden has to offer.`,
+                allergens: 'Contains: Gluten, Dairy. Often vegan-friendly options available. Check for cross-contamination',
+                restaurants: [
+                    { name: 'Zero Otto Due', vibe: 'Wood-fired Neapolitan, veggie-focused' },
+                    { name: 'Gramercy Tavern', vibe: 'Farm-to-table pizza excellence' },
+                    { name: 'Balthazar', vibe: 'French-Italian fusion with fresh ingredients' }
+                ]
+            },
+            meatlover: {
+                emoji: '🥩',
+                title: 'The Meat Lover',
+                description: `Protein is your passion. Pepperoni, sausage, bacon, prosciutto—the more meat, the better. You see vegetables as optional garnish. Pizza is your canvas for carnivorous delight.`,
+                allergens: 'Contains: Gluten, Dairy, Meat (pork, beef). May contain sulfites (cured meats), soy',
+                restaurants: [
+                    { name: 'Detroit Pizza Co.', vibe: 'Loaded Sicilian pies, meat-heavy' },
+                    { name: 'Prince Street Pizza', vibe: 'Loaded slices with premium meats' },
+                    { name: "Lombardi's", vibe: 'Coal-fired, meat-loaded classics' }
+                ]
+            },
+            deepdish: {
+                emoji: '🏰',
+                title: 'The Deep Dish Devotee',
+                description: `You're about SUBSTANCE. Thick, crispy, buttery crust. Lots of cheese. Hearty toppings. You want pizza you can sink your teeth into—literally. This is serious pizza architecture.`,
+                allergens: 'Contains: Gluten (high amount), Dairy (high amount), Butter. May contain sesame',
+                restaurants: [
+                    { name: 'Sicilian Pizza (various locations)', vibe: 'Thick, rectangular, crispy edges' },
+                    { name: "L&B Spumoni Gardens", vibe: "Brooklyn's best Sicilian deep-dish" },
+                    { name: 'Prince Street Pizza', vibe: 'Loaded deep-style slices' }
+                ]
+            }
+        };
+
+        function handleSubmit() {
+            const formData = new FormData(quizForm);
+            const personality = scoreQuiz(formData);
+            const result = personalities[personality];
+
+            // Show results
+            document.getElementById('emoji').textContent = result.emoji;
+            const titleElement = document.getElementById('personalityTitle');
+            titleElement.textContent = result.title;
+            titleElement.setAttribute('data-allergens', result.allergens);
+            document.getElementById('description').textContent = result.description;
+
+            let restaurantHTML = '<h3>🏪 Where to Find Your Pizza in NYC:</h3>';
+            result.restaurants.forEach(r => {
+                restaurantHTML += `
+                    <div class="restaurant">
+                        <div class="restaurant-name">${r.name}</div>
+                        <div class="restaurant-vibe">${r.vibe}</div>
+                    </div>
+                `;
+            });
+            document.getElementById('recommendations').innerHTML = restaurantHTML;
+
+            quizForm.style.display = 'none';
+            resultsDiv.classList.add('show');
+        }
+
+        function resetQuiz() {
+            quizForm.style.display = 'block';
+            resultsDiv.classList.remove('show');
+            quizForm.reset();
+        }
+
+        // Scoring function
+        function scoreQuiz(formData) {
+            let crust = formData.get('crust');
+            let sauce = formData.get('sauce');
+            let proteins = formData.getAll('protein');
+            let veggies = formData.getAll('veggies');
+            let controversial = formData.getAll('controversial');
+            let vibe = formData.get('vibe');
+
+            // Scoring logic
+            let score = {
+                traditionalist: 0,
+                adventurer: 0,
+                elegant: 0,
+                herbivore: 0,
+                meatlover: 0,
+                deepdish: 0
+            };
+
+            // Crust scoring
+            if (crust === 'ny') score.traditionalist += 3;
+            if (crust === 'chicago' || crust === 'sicilian') score.deepdish += 3;
+            if (crust === 'neapolitan') score.elegant += 3;
+            if (crust === 'pan') score.adventurer += 2;
+
+            // Sauce scoring
+            if (sauce === 'marinara') score.traditionalist += 3;
+            if (sauce === 'alfredo' || sauce === 'carbonara') score.elegant += 3;
+            if (sauce === 'pesto') score.herbivore += 2;
+            if (sauce === 'buffalo' || sauce === 'bbq' || sauce === 'hothoney' || sauce === 'buttermasala') score.adventurer += 3;
+            if (sauce === 'whitegarlic') score.elegant += 2;
+
+            // Protein scoring
+            if (proteins.includes('none')) score.herbivore += 3;
+            if (proteins.includes('redmeat') || proteins.includes('bacon')) score.meatlover += 3;
+            if (proteins.includes('chicken') || proteins.includes('boneless')) score.meatlover += 2;
+            if (proteins.includes('lamb')) score.meatlover += 2;
+            if (proteins.includes('prosciutto')) score.elegant += 2;
+            if (proteins.includes('seafood')) score.elegant += 2;
+
+            // Veggies scoring
+            if (veggies.includes('lots')) score.herbivore += 3;
+            if (veggies.includes('none')) score.meatlover += 2;
+            if (veggies.includes('caramelized') || veggies.includes('garlic') || veggies.includes('eggplant')) score.elegant += 2;
+
+            // Controversial scoring
+            if (controversial.length > 0 && !controversial.includes('none')) score.adventurer += 3;
+            if (controversial.includes('pineapple') || controversial.includes('pickles')) score.adventurer += 2;
+
+            // Vibe scoring
+            if (vibe === 'quickcheap') score.traditionalist += 2;
+            if (vibe === 'casual') score.traditionalist += 1;
+            if (vibe === 'upscale') score.elegant += 3;
+            if (vibe === 'trendy') score.adventurer += 2;
+
+            // Find highest score
+            let personality = Object.keys(score).reduce((a, b) => score[a] > score[b] ? a : b);
+            return personality;
+        }
+
+        function updateProgress() {
+            const totalQuestions = 6;
+            const answeredQuestions = document.querySelectorAll('input:checked').length;
+            const progress = (answeredQuestions / totalQuestions) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Update progress bar on input change
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('change', updateProgress);
+        });
+    </script>
+</body>
+</html>
